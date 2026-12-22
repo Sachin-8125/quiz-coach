@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from "react"
 
 type Theme = "dark" | "light" | "system"
@@ -83,14 +85,8 @@ export function ThemeProvider({
     disableTransitionOnChange = true,
     ...props
 }: ThemeProviderProps) {
-    const [theme, setThemeState] = React.useState<Theme>(() => {
-        const storedTheme = localStorage.getItem(storageKey)
-        if (isTheme(storedTheme)) {
-            return storedTheme
-        }
-
-        return defaultTheme
-    })
+    const [theme, setThemeState] = React.useState<Theme>(defaultTheme)
+    const [mounted, setMounted] = React.useState(false)
 
     const setTheme = React.useCallback(
         (nextTheme: Theme) => {
@@ -120,6 +116,29 @@ export function ThemeProvider({
     )
 
     React.useEffect(() => {
+        let active = true
+
+        const load = async () => {
+            await Promise.resolve()
+            if (!active) return
+
+            const storedTheme = localStorage.getItem(storageKey)
+            const initialTheme = isTheme(storedTheme) ? storedTheme : defaultTheme
+            applyTheme(initialTheme)
+            setThemeState(initialTheme)
+            setMounted(true)
+        }
+
+        void load()
+
+        return () => {
+            active = false
+        }
+    }, [storageKey, defaultTheme, applyTheme])
+
+    React.useEffect(() => {
+        if (!mounted) return
+
         applyTheme(theme)
 
         if (theme !== "system") {
@@ -136,7 +155,7 @@ export function ThemeProvider({
         return () => {
             mediaQuery.removeEventListener("change", handleChange)
         }
-    }, [theme, applyTheme])
+    }, [theme, applyTheme, mounted])
 
     React.useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
