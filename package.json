@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
+    "cmdk": "^1.1.1",
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^1.94.0",
     "next": "16.5.3",
@@ -17,7 +18,9 @@
     "react": "19.3.1",
     "react-day-picker": "^10.0.3",
     "react-dom": "19.3.1",
-    "tailwind-merge": "^3.7.3"
+    "recharts": "^3.11.3",
+    "tailwind-merge": "^3.7.3",
+    "vaul": "^1.1.2"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
